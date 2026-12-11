@@ -7,6 +7,7 @@ from ..models.production import RenderJob
 from ..models.user import User
 from ..models.youtube import UploadJob, UploadStatus
 from ..schemas.project import UploadCreate
+from ..services.telegram_notifier import get_notifier, notify_blocking
 from ..services.youtube_service import MockYouTubeClient
 
 router = APIRouter(prefix="/projects/{project_id}/uploads", tags=["uploads"])
@@ -24,6 +25,10 @@ def create_upload(project_id: int, payload: UploadCreate, db: Session = Depends(
         project.title, project.description, [], privacy=payload.privacy, playlist_id=payload.playlist_id)
     job.youtube_video_id = result["id"]; job.status = UploadStatus.PUBLISHED if payload.privacy == "public" else UploadStatus.SCHEDULED
     db.commit(); db.refresh(job)
+    # Telegram: upload finished (no-op + logged when not configured).
+    notify_blocking(get_notifier().notify_upload_done(project.title, job.youtube_video_id))
+    if job.status == UploadStatus.PUBLISHED:
+        notify_blocking(get_notifier().notify_publish_done(project.title, job.youtube_video_id))
     return {"id": job.id, "youtube_video_id": job.youtube_video_id, "status": job.status.value, "privacy": job.privacy}
 
 @router.get("")

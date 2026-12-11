@@ -24,6 +24,8 @@ build/
 # Node / frontend
 node_modules/
 .next/
+next-env.d.ts
+*.tsbuildinfo
 out/
 .nuxt/
 dist/
@@ -37,7 +39,10 @@ yarn-error.log*
 # (bare `media/` / `uploads/` would also ignore frontend pages of the same name)
 /backend/media/
 /backend/uploads/
-/media/
+/media/*
+!/media/music
+/media/music/*
+!/media/music/README.md
 /uploads/
 
 # OS / editor

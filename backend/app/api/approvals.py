@@ -7,6 +7,7 @@ from ..models.production import Approval, ApprovalKind
 from ..models.user import User
 from ..schemas.project import ApprovalDecision
 from ..services import approval_service
+from ..services.telegram_notifier import get_notifier, notify_blocking
 
 router = APIRouter(prefix="/projects/{project_id}/approvals", tags=["approvals"])
 
@@ -16,6 +17,9 @@ def request(project_id: int, payload: dict, db: Session = Depends(get_db), user:
     if not project: raise HTTPException(status_code=404, detail="Project not found")
     kind = ApprovalKind(payload.get("kind", "stage"))
     ap = approval_service.request_approval(db, project, payload.get("stage", project.stage), kind, user)
+    # Telegram: human gate is waiting (no-op + logged when not configured;
+    # a notification failure never breaks the approval request).
+    notify_blocking(get_notifier().notify_approval_needed(project.title, ap.stage))
     return {"id": ap.id, "stage": ap.stage, "kind": ap.kind.value, "status": ap.status.value}
 
 @router.get("")

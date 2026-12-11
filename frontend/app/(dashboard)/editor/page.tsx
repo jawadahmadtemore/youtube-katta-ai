@@ -26,7 +26,7 @@ export default function EditorPage() {
       const { data } = await renderApi.start(projectId);
       setRenderStatus(data.status);
       const poll = async () => {
-        const s = await renderApi.status(data.job_id);
+        const { data: s } = await renderApi.status(data.job_id);
         setRenderProgress(s.progress); setRenderStatus(s.status);
         if (s.status !== "done" && s.status !== "failed" && s.progress < 100) setTimeout(poll, 2000);
       };

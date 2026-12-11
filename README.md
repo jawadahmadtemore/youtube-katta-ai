@@ -4,15 +4,17 @@ An AI-powered YouTube automation platform: research a niche, generate scripts,
 voiceovers, images, video and music, approve every stage, then upload and
 schedule to YouTube — with analytics to close the loop.
 
-> **Status:** v0.1.0 — initial release. Backend (`backend/`) and frontend
-> (`frontend/`) are built separately; this repository contains the docs,
-> infrastructure, tests and GitHub automation for the whole platform.
+> **Status:** v1.1.0 — small-step updates (real FFmpeg renders, Shorts,
+> Redis rate limiting, wired Stability/Runway/music providers, analytics +
+> cost alerts, Pashto/Dari i18n, Telegram notifications). Backend (`backend/`)
+> and frontend (`frontend/`) are built separately; this repository contains
+> the docs, infrastructure, tests and GitHub automation for the whole platform.
 >
-> **GitHub status — read this first:** the repository
-> `jawadahmadtemore/youtube-ai-autopilot-professional` has **NOT** been
-> created and **NOT** been pushed. The upload commands in
-> [GitHub upload](#github-upload) are ready to run once you create the empty
-> repository on GitHub yourself. No code in this repo has been pushed anywhere.
+> **GitHub:** the live public repository is
+> [jawadahmadtemore/youtube-katta-ai](https://github.com/jawadahmadtemore/youtube-katta-ai).
+> v0.1.0 was pushed there on 2026-12-11 (commit `33db45c`, "YouTube AI
+> Autopilot Professional v0.1.0 — initial release"). See
+> [GitHub upload](#github-upload) for the Termux push flow.
 
 ## Overview
 
@@ -110,8 +112,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 ### Local (development)
 
 ```bash
-git clone https://github.com/jawadahmadtemore/youtube-ai-autopilot-professional.git
-cd youtube-ai-autopilot-professional
+git clone https://github.com/jawadahmadtemore/youtube-katta-ai.git
+cd youtube-katta-ai
 cp .env.example .env          # then fill in your keys — see Configuration
 # Backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -278,24 +280,29 @@ project settings — see [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
 ## GitHub upload
 
-> **The repo was NOT created and NOT pushed.** Run these steps only after
-> you create the empty repository yourself on GitHub
-> (`jawadahmadtemore` → New repository → name
-> `youtube-ai-autopilot-professional` → **do not** initialise with a README).
+The live public repository is
+[jawadahmadtemore/youtube-katta-ai](https://github.com/jawadahmadtemore/youtube-katta-ai).
+v0.1.0 was pushed there from Termux on 2026-12-11 (commit `33db45c`).
+
+To push an update from Termux (phone), use a classic personal access
+token (PAT) with `repo` scope as the password — never your GitHub
+account password:
 
 ```bash
-cd youtube-ai-autopilot-professional
-git init
+# First time: clone the live repo, then copy the updated project files into it
+git clone https://github.com/jawadahmadtemore/youtube-katta-ai.git
+cd youtube-katta-ai
+# ... copy the new/changed files in (e.g. unzip the new release ZIP over this folder) ...
 git add .
-git commit -m "feat: initial release v0.1.0 — YouTube AI Autopilot"
-git branch -M main
-git remote add origin https://github.com/jawadahmadtemore/youtube-ai-autopilot-professional.git
-git push -u origin main
+git commit -m "YouTube AI Autopilot v1.1.0"
+git push origin main
+# Username: jawadahmadtemore
+# Password: paste your classic PAT (repo scope)
 ```
 
 If the remote already exists, check it first: `git remote -v`. If you use
 SSH instead, replace the remote URL with
-`git@github.com:jawadahmadtemore/youtube-ai-autopilot-professional.git`.
+`git@github.com:jawadahmadtemore/youtube-katta-ai.git`.
 
 ## Troubleshooting
 

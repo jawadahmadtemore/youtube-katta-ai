@@ -1,6 +1,6 @@
 """Media assets, voiceovers, renders, thumbnails, SEO and approvals."""
 import enum
-from sqlalchemy import Enum, Float, ForeignKey, Index, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Index, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db.base import Base, TimestampMixin
 
@@ -43,6 +43,8 @@ class RenderJob(Base, TimestampMixin):
     resolution: Mapped[str]=mapped_column(String(20), default="1920x1080")
     status: Mapped[JobStatus]=mapped_column(Enum(JobStatus), default=JobStatus.QUEUED)
     progress: Mapped[float]=mapped_column(Float, default=0.0)
+    attempts: Mapped[int]=mapped_column(Integer, default=0)
+    is_shorts: Mapped[bool]=mapped_column(Boolean, default=False)
     output_key: Mapped[str]=mapped_column(String(500), default="")
     ffmpeg_command: Mapped[str]=mapped_column(Text, default="")
     error: Mapped[str]=mapped_column(Text, default="")

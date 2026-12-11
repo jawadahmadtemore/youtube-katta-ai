@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Menu, Plus, Search } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import LanguageSwitcher from "./LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -18,6 +19,7 @@ export default function Topbar() {
           <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search projects…" className="pl-8 w-56" />
         </div>
+        <LanguageSwitcher />
         <ThemeToggle />
         <Link href="/notifications"><Button variant="ghost" size="icon" aria-label="Notifications"><Bell className="h-5 w-5" /></Button></Link>
         <Link href="/studio"><Button size="sm"><Plus className="h-4 w-4" /> New video</Button></Link>

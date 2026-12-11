@@ -96,7 +96,7 @@ def _build_app():
     from backend.app.api import (analytics, approvals, auth, channels,
                                  notifications, projects, providers, rendering,
                                  research, scheduling, scripts, seo, settings,
-                                 storyboards, thumbnails, uploads, usage,
+                                 shorts, storyboards, thumbnails, uploads, usage,
                                  users, visuals, voice)
 
     app = FastAPI(title="YouTube AI Autopilot (test)")
@@ -107,7 +107,7 @@ def _build_app():
 
     for router in (analytics, approvals, auth, channels, notifications,
                    projects, providers, rendering, research, scheduling,
-                   scripts, seo, settings, storyboards, thumbnails,
+                   scripts, seo, settings, shorts, storyboards, thumbnails,
                    uploads, usage, users, visuals, voice):
         app.include_router(router.router, prefix="/api/v1")
     return _test_db_override(app)

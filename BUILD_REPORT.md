@@ -1,5 +1,58 @@
 # BUILD REPORT — YouTube AI Autopilot Professional
 
+# v1.1.0 — 2026-12-11 (small-step updates, verified by the coordinator)
+
+**ZIP:** `~/workspace/your_files/YouTube_AI_Autopilot_Professional_v1.1.zip`
+**GitHub repo (live):** https://github.com/jawadahmadtemore/youtube-katta-ai (public; v0.1.0 pushed by the user from Termux, commit `33db45c`). This v1.1.0 update is **not** pushed — local git commit only; the user pushes from Termux with a PAT (commands below). Local branch is `master`; GitHub uses `main` and its history differs (pushed from a ZIP), so do NOT push this local repo directly — clone fresh and copy the v1.1.0 files in.
+
+## What changed per step (v1.1.0)
+
+- **Step 1 — README/docs fix:** README now names the live repo `jawadahmadtemore/youtube-katta-ai`, clone URL corrected, GitHub-upload section rewritten for the Termux PAT push flow. The v1.0 section below is kept as the historical record.
+- **Step 2 — Real render execution:** Celery worker executes FFmpeg via subprocess (timeout, stdout/stderr captured), RenderJob goes QUEUED → RUNNING → SUCCEEDED/FAILED with progress and attempt counting, max 3 attempts with 60s/120s backoff, output path stored; missing ffmpeg binary fails clearly, never fake success. Verified live with real ffmpeg: 16:9 render (27 KB mp4), 9:16 Shorts render, a real 130s clip measured exactly 60.000000s by ffprobe.
+- **Step 3 — Redis-backed rate limiting:** slowapi + Redis storage when REDIS_URL is reachable, in-memory fallback with a logged warning otherwise; same limit and 429 JSON shape; /health, /docs, /openapi.json exempt.
+- **Step 4 — Wired providers:** Stability image generation (real HTTP, sd3.5-large), Runway video generation (real HTTP + async task polling, returns remote video URL), music/SFX via a local licensed library in `media/music/` plus an optional HTTP music provider that only reports success after saving the file. Mock providers kept for tests.
+- **Step 5 — Shorts pipeline:** Shorts script variant (≤150 words / ≤60s), 9:16 render preset (1080x1920), auto-clip helper splitting long videos into ≤60s vertical clips, `is_shorts` flag on Project/RenderJob, new API `backend/app/api/shorts.py`, Alembic revision `0003_shorts_and_render_attempts`.
+- **Step 6 — Analytics + cost alerts:** real YouTube Analytics API import (`POST /analytics/import`), AnalyticsSnapshot storage, quota/spend tracking with a Notification alert at 80% of the configured daily limit (`GET /analytics/quota`). Note: `yt-analytics.readonly` scope added — already-connected channels must reconnect.
+- **Step 7 — Pashto/Dari + Telegram:** frontend locales `en/ps/fa` (50 keys each), LanguageSwitcher in the Topbar (RTL for ps/fa), script prompts explicitly instruct Pashto/Dari when language is ps/fa; Telegram notifier service (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID, no-op + log when unconfigured) now WIRED into the API — approval requests, upload-done and publish-done notifications fire from the routes, and a notification failure can never break a flow (verified by test).
+- **Coordinator fixes:** version bumped to 1.1.0 in `backend/app/core/config.py`, `frontend/package.json` and README status line; Telegram + all new v1.1 env vars added to `.env.example`; fixed 6 pre-existing v1.0 TypeScript errors (editor page Axios `response.data` misuse, `FolderVideo` → `FileVideo` import) and added `@types/jest` devDependency so `tsc --noEmit` is fully clean; fixed a test bug where the fake ffmpeg runner wrote a stray file named `-version` into the repo root.
+
+## Test results (v1.1.0, verified by the coordinator)
+
+- **pytest: 139 passed, 0 failed** (27.35s; v1.0 baseline was 51 — 88 new tests: render/Shorts, rate-limit fallback, real providers with mocked HTTP, analytics import + 80% alert, script i18n, Telegram notifier + API wiring).
+- `python -m compileall backend tests` — COMPILE_OK.
+- FastAPI main app smoke: `GET /health` → 200 (version 1.1.0), 46 OpenAPI paths, `/docs` → 200.
+- Alembic on SQLite from scratch: `upgrade head` runs 0001 → 0002 → 0003, 28 tables, `projects.is_shorts`, `render_jobs.is_shorts` and `render_jobs.attempts` columns present.
+- Frontend: `tsc --noEmit` → **0 errors**; `npm run build` → **succeeded, 25/25 pages generated**, all 24 dashboard routes present.
+- Secret scan: no `sk-…`, `ghp_…`, `AKIA…`, private-key or real-token patterns; no `.env` file; `.env.example` placeholders only. ZIP verified with `zipfile.testzip()`.
+
+## What could NOT be verified live
+
+- No live Postgres/Redis in this environment (no Docker, no psql): Alembic was verified on SQLite only; the Redis rate-limit path was verified with a stubbed ping, the in-memory fallback live. `alembic upgrade head` against real Postgres still needs a real run.
+- No live calls to Stability / Runway / music-HTTP / YouTube Analytics / Telegram: all tested with mocked HTTP only — real keys and a deployment are still needed.
+- YouTube Analytics needs re-consent (`yt-analytics.readonly` scope) for already-connected channels.
+- Runway returns a remote video URL, not a downloaded file; render outputs default to `/tmp` (moving them into the storage backend is still open); render progress jumps 10 → 100 (no ffmpeg stderr progress parsing yet); only the Sidebar nav/footer are translated so far — page bodies still render English strings; quota accounting is approximate (~1 unit per call); no mailer is wired for alerts (in-app Notification rows only).
+
+## Termux push commands for the user (v1.1.0 → youtube-katta-ai)
+
+Use a classic personal access token (PAT) with `repo` scope as the password — never the GitHub account password. Do NOT push from the local workspace repo (branch `master`, different history) — clone fresh and copy the v1.1.0 files in:
+
+```bash
+git clone https://github.com/jawadahmadtemore/youtube-katta-ai.git
+cd youtube-katta-ai
+# Copy the new/changed v1.1.0 files in (e.g. unzip YouTube_AI_Autopilot_Professional_v1.1.zip over this folder)
+git add .
+git commit -m "YouTube AI Autopilot Professional v1.1.0 — small-step updates"
+git push origin main
+# Username: jawadahmadtemore
+# Password: paste your classic PAT (repo scope)
+```
+
+Verify afterwards that the new commit appears on `main` at https://github.com/jawadahmadtemore/youtube-katta-ai.
+
+---
+
+# v1.0.0 — 2026-12-10 (original build report, kept as history)
+
 **Date:** 2026-12-10
 **Project root:** `~/workspace/youtube-ai-autopilot-professional`
 **ZIP:** `~/workspace/your_files/YouTube_AI_Autopilot_Professional.zip`

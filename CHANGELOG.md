@@ -3,6 +3,37 @@
 All notable changes to YouTube AI Autopilot are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] — 2026-12-11
+
+> Verified by the coordinator: pytest 139 passed, 0 failed; `tsc --noEmit`
+> 0 errors; `npm run build` succeeded (25/25 pages); Alembic 0001 → 0003
+> verified on SQLite. Live Postgres/Redis and live provider API calls
+> still need real keys/deployment — see BUILD_REPORT.md.
+
+### Added
+
+- README / repository fix: the live public repo is now
+  `jawadahmadtemore/youtube-katta-ai` (v0.1.0 pushed 2026-12-11); the
+  old incorrect repo notice and clone URL are corrected.
+- Real FFmpeg render execution with retries (max 3, backoff), progress
+  and output-path tracking; missing ffmpeg fails clearly, never fakes success.
+- Redis-backed rate limiting (slowapi) with in-memory fallback.
+- Wired Stability / Runway / music providers (real HTTP interfaces,
+  mocked in tests; mock providers kept).
+- Shorts pipeline: Shorts script variant, 9:16 render preset, auto-clip
+  helper, `is_shorts` flag, `POST /shorts/*` endpoints, Alembic 0003.
+- Analytics import (YouTube Analytics API) + cost/quota alerts at 80%
+  of the configured daily limit.
+- Pashto / Dari i18n (frontend locales + language switcher, RTL) and
+  Pashto/Dari script prompts; Telegram notifications wired into the
+  approval, upload and publish API routes.
+
+### Fixed
+
+- 6 pre-existing v1.0 TypeScript errors (editor page Axios response
+  handling, `FolderVideo` → `FileVideo` import); added `@types/jest`.
+- Test fake-ffmpeg runner no longer writes a stray `-version` file.
+
 ## [0.1.0] — 2026-12-10
 
 ### Added

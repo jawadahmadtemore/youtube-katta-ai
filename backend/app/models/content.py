@@ -1,6 +1,6 @@
 """Projects, ideas, research, scripts, storyboards and scenes."""
 import enum
-from sqlalchemy import Enum, Float, ForeignKey, Index, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Index, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db.base import Base, TimestampMixin
 
@@ -25,6 +25,7 @@ class Project(Base, TimestampMixin):
     status: Mapped[ProjectStatus]=mapped_column(Enum(ProjectStatus), default=ProjectStatus.DRAFT)
     stage: Mapped[PipelineStage]=mapped_column(Enum(PipelineStage), default=PipelineStage.IDEA)
     target_duration_seconds: Mapped[int]=mapped_column(Integer, default=600)
+    is_shorts: Mapped[bool]=mapped_column(Boolean, default=False)
     organization=relationship("Organization", back_populates="projects")
     owner=relationship("User", back_populates="projects")
     ideas=relationship("VideoIdea", back_populates="project", cascade="all, delete-orphan")

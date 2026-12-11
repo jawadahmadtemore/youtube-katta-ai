@@ -48,21 +48,34 @@ def run_voice_task(self, project_id: int, script_id: int):
     except Exception as exc:
         raise self.retry(exc=exc)
 
-@celery_app.task(bind=True, max_retries=2, default_retry_delay=120)
+@celery_app.task(bind=True, max_retries=3, default_retry_delay=60)
 def run_render_task(self, project_id: int, render_job_id: int):
+    """Execute a render job's FFmpeg command for real (see video_service).
+
+    Retries a failed render up to MAX_RENDER_ATTEMPTS executions total
+    (3), with exponential backoff (60s, 120s). After the last attempt the
+    job stays FAILED with the concrete error and the task returns the
+    failure instead of retrying forever. A manual API retry resets the
+    attempt counter and grants a fresh budget.
+    """
     db = SessionLocal()
     job = db.get(RenderJob, render_job_id)
-    if not job: return {"error": "render job not found"}
+    if not job:
+        db.close()
+        return {"error": "render job not found"}
     try:
-        video_service.transition(job, JobStatus.RUNNING, progress=10.0); db.commit()
-        # Real FFmpeg execution happens here in production (subprocess.run(job.ffmpeg_command)).
-        # In this build the command is built and stored; execution is intentionally left to the
-        # worker host where FFmpeg is installed, so a missing binary cannot silently fake success.
-        video_service.transition(job, JobStatus.SUCCEEDED, progress=100.0); db.commit()
-        return {"render_job_id": job.id, "status": job.status.value}
-    except Exception as exc:
-        job.status = JobStatus.FAILED; job.error = str(exc); db.commit()
-        raise self.retry(exc=exc)
+        video_service.execute_render_job(db, job)
+        return {"render_job_id": job.id, "status": job.status.value,
+                "output_key": job.output_key, "attempts": job.attempts}
+    except video_service.RenderExecutionError as exc:
+        logger.exception("render task failed (attempt %s)", job.attempts)
+        if job.attempts >= video_service.MAX_RENDER_ATTEMPTS:
+            return {"render_job_id": job.id, "status": JobStatus.FAILED.value,
+                    "error": str(exc), "attempts": job.attempts}
+        countdown = video_service.RENDER_RETRY_BASE_DELAY_SECONDS * (2 ** (job.attempts - 1))
+        raise self.retry(exc=exc, countdown=countdown)
+    finally:
+        db.close()
 
 @celery_app.task(bind=True, max_retries=3, default_retry_delay=60)
 def run_upload_task(self, upload_job_id: int):

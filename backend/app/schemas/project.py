@@ -2,11 +2,11 @@
 from pydantic import BaseModel, Field
 from typing import Any
 class ProjectCreate(BaseModel):
-    title: str; description: str = ""; niche: str = ""; language: str = "en"; type: str = "long_form"; target_duration_seconds: int = 600; channel_id: int | None = None
+    title: str; description: str = ""; niche: str = ""; language: str = "en"; type: str = "long_form"; target_duration_seconds: int = 600; channel_id: int | None = None; is_shorts: bool = False
 class ProjectUpdate(BaseModel):
-    title: str | None = None; description: str | None = None; status: str | None = None; stage: str | None = None; niche: str | None = None
+    title: str | None = None; description: str | None = None; status: str | None = None; stage: str | None = None; niche: str | None = None; is_shorts: bool | None = None
 class ProjectOut(BaseModel):
-    id: int; title: str; description: str = ""; niche: str = ""; language: str = "en"; type: str; status: str; stage: str; target_duration_seconds: int; organization_id: int; owner_id: int
+    id: int; title: str; description: str = ""; niche: str = ""; language: str = "en"; type: str; status: str; stage: str; target_duration_seconds: int; organization_id: int; owner_id: int; is_shorts: bool = False
     model_config = {"from_attributes": True}
 class IdeaCreate(BaseModel):
     title: str; angle: str = ""; score: float = 0.0
