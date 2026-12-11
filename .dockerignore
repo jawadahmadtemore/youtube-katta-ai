@@ -1,0 +1,14 @@
+.git
+.env
+.env.local
+__pycache__
+*.py[cod]
+.venv
+venv
+node_modules
+.next
+.pytest_cache
+media
+*.db
+*.sqlite3
+.DS_Store

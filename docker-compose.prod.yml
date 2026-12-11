@@ -1,0 +1,25 @@
+# YouTube AI Autopilot — production override
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Differences vs dev: no exposed DB/Redis ports, restart policies, no source mounts.
+services:
+  db:
+    ports: []
+    restart: unless-stopped
+  redis:
+    ports: []
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+  api:
+    restart: unless-stopped
+    volumes:
+      - media-data:/app/media
+    environment:
+      ENVIRONMENT: production
+  worker:
+    restart: unless-stopped
+    volumes:
+      - media-data:/app/media
+  frontend:
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production

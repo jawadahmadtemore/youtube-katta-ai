@@ -1,0 +1,15 @@
+# YouTube AI Autopilot — Prometheus scrape config (monitoring foundation).
+# Enable metrics in the API with PROMETHEUS_ENABLED=true, then point
+# Prometheus at the api service. See infra/README.md.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "youtube-ai-autopilot-api"
+    static_configs:
+      - targets: ["api:8000"]
+    metrics_path: /metrics
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
